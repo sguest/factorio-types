@@ -2,7 +2,7 @@
 // Factorio API reference https://lua-api.factorio.com/latest/index.html
 // Generated from JSON source https://lua-api.factorio.com/latest/runtime-api.json
 // Definition source https://github.com/sguest/factorio-types
-// Factorio version 2.1.25
+// Factorio version 2.1.26
 // API version 6
 
 declare namespace defines {
@@ -1322,13 +1322,14 @@ enum input_action {
     toggle_show_entity_info = 287,
     toggle_tall_entity_visibility = 288,
     trash_not_requested_items = 289,
-    undo = 290,
-    upgrade = 291,
-    upgrade_opened_blueprint_by_item = 292,
-    upgrade_opened_blueprint_by_record = 293,
-    use_item = 294,
-    wire_dragging = 295,
-    write_to_console = 296
+    travel_to_space_platform = 290,
+    undo = 291,
+    upgrade = 292,
+    upgrade_opened_blueprint_by_item = 293,
+    upgrade_opened_blueprint_by_record = 294,
+    use_item = 295,
+    wire_dragging = 296,
+    write_to_console = 297
 }
 enum input_method {
     game_controller = 1,
@@ -1922,6 +1923,12 @@ namespace prototypes {
      */
     enum resource_category {
         'resource-category' = 0
+    }
+    /**
+     * @customName rotated-animation
+     */
+    enum rotated_animation {
+        'rotated-animation' = 0
     }
     enum shortcut {
         shortcut = 0

@@ -2,7 +2,7 @@
 // Factorio API reference https://lua-api.factorio.com/latest/index.html
 // Generated from JSON source https://lua-api.factorio.com/latest/runtime-api.json
 // Definition source https://github.com/sguest/factorio-types
-// Factorio version 2.1.25
+// Factorio version 2.1.26
 // API version 6
 
 declare namespace runtime {
@@ -3962,14 +3962,6 @@ interface BaseIngredient {
      * Prototype name of the required item or fluid.
      */
     name: string;
-    /**
-     * Amount of the item or fluid.
-     */
-    amount: double;
-    /**
-     * How much of this ingredient is ignored by statistics.
-     */
-    ignored_by_stats?: uint32 | double;
 }
 type Ingredient = BaseIngredient | IngredientFluid | IngredientItem;
 /**
@@ -3978,8 +3970,16 @@ type Ingredient = BaseIngredient | IngredientFluid | IngredientItem;
  */
 interface IngredientFluid extends BaseIngredient {
     'type': 'fluid';
+    /**
+     * Amount of the fluid.
+     */
+    'amount': double;
     'fluidbox_index'?: uint32;
     'fluidbox_multiplier'?: uint8;
+    /**
+     * How much of this ingredient is ignored by statistics.
+     */
+    'ignored_by_stats'?: double;
     /**
      * The maximum fluid temperature allowed.
      */
@@ -3988,6 +3988,7 @@ interface IngredientFluid extends BaseIngredient {
      * The minimum fluid temperature required.
      */
     'minimum_temperature'?: float;
+    'optional_fluidbox_indexes'?: uint32[];
     /**
      * When minimum and maximum temperature are the same, this property will be present instead of the other two.
      */
@@ -3999,6 +4000,14 @@ interface IngredientFluid extends BaseIngredient {
  */
 interface IngredientItem extends BaseIngredient {
     'type': 'item';
+    /**
+     * Amount of the item.
+     */
+    'amount': uint16;
+    /**
+     * How much of this ingredient is ignored by statistics.
+     */
+    'ignored_by_stats'?: uint16;
     'quality_change'?: int8;
     'quality_max'?: QualityID;
     'quality_min'?: QualityID;
@@ -8930,6 +8939,16 @@ interface ScriptArea {
     id: uint32;
 }
 /**
+ * Assumes premultiplied alpha where applicable.
+ */
+type ScriptBitmapFormat = /**
+ * 4 bytes per pixel.
+ */
+'rgba8888' | /**
+ * 2 bytes per pixel, same as {@link LuaForce::get_chunk_chart | runtime:LuaForce::get_chunk_chart}.
+ */
+'bgr565';
+/**
  * A position defined using the map editor.
  */
 interface ScriptPosition {
@@ -9679,6 +9698,10 @@ interface SpacePlatformHubBlueprintControlBehavior {
      * Defaults to `false`.
      */
     set_requests?: boolean;
+    /**
+     * Defaults to `"all"`.
+     */
+    request_from?: RequestFromLocation;
     /**
      * Defaults to `true`.
      */
@@ -11340,6 +11363,7 @@ interface TriggerEffectItemCreateEntity extends BaseTriggerEffectItem {
     'offsets': Vector[];
     'only_when_visible': boolean;
     'protected': boolean;
+    'rotate_offsets': boolean;
     'tile_collision_mask': CollisionMask;
     'trigger_created_entity': boolean;
 }
@@ -11366,6 +11390,7 @@ interface TriggerEffectItemCreateExplosion extends BaseTriggerEffectItem {
     'offsets': Vector[];
     'only_when_visible': boolean;
     'protected': boolean;
+    'rotate_offsets': boolean;
     'tile_collision_mask': CollisionMask;
     'trigger_created_entity': boolean;
 }
@@ -11389,6 +11414,7 @@ interface TriggerEffectItemCreateFire extends BaseTriggerEffectItem {
     'offsets': Vector[];
     'only_when_visible': boolean;
     'protected': boolean;
+    'rotate_offsets': boolean;
     'tile_collision_mask': CollisionMask;
     'trigger_created_entity': boolean;
 }
@@ -11449,6 +11475,7 @@ interface TriggerEffectItemCreateSmoke extends BaseTriggerEffectItem {
     'offsets': Vector[];
     'only_when_visible': boolean;
     'protected': boolean;
+    'rotate_offsets': boolean;
     'speed': Vector;
     'speed_from_center': float;
     'speed_from_center_deviation': float;

@@ -2,7 +2,7 @@
 // Factorio API reference https://lua-api.factorio.com/latest/index.html
 // Generated from JSON source https://lua-api.factorio.com/latest/prototype-api.json
 // Definition source https://github.com/sguest/factorio-types
-// Factorio version 2.1.25
+// Factorio version 2.1.26
 // API version 6
 
 declare namespace prototype {
@@ -1229,6 +1229,9 @@ RocketSiloRocketPrototype | /**
  * `'rocket-silo-rocket-shadow'`
  */
 RocketSiloRocketShadowPrototype | /**
+ * `'rotated-animation'`
+ */
+RotatedAnimationPrototype | /**
  * `'segment'`
  */
 SegmentPrototype | /**
@@ -3510,6 +3513,10 @@ interface CreateEntityTriggerEffectItemBase extends TriggerEffectItem {
      * The result entity will be protected from automated attacks of enemies.
      */
     protected?: boolean;
+    /**
+     * If `true`, `offsets` are rotated by the shooting direction of the target (e.g. when used in `source_effects` of an ammo), or by the orientation of the target entity if there is no shooting direction. An offset of `{0, -1}` then points one tile forward. The vertical component of the rotated offset is scaled by the projection constant (~0.7).
+     */
+    rotate_offsets?: boolean;
     show_details_in_tooltip?: boolean;
     show_in_tooltip?: boolean;
     /**
