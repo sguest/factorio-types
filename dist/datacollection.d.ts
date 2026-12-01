@@ -2,7 +2,7 @@
 // Factorio API reference https://lua-api.factorio.com/latest/index.html
 // Generated from JSON source https://lua-api.factorio.com/latest/prototype-api.json
 // Definition source https://github.com/sguest/factorio-types
-// Factorio version 2.1.25
+// Factorio version 2.1.26
 // API version 6
 
 declare namespace prototype {
@@ -609,6 +609,9 @@ interface dataCollection {
     };
     'rocket-silo-rocket-shadow': {
         [key: string]: RocketSiloRocketShadowPrototype;
+    };
+    'rotated-animation': {
+        [key: string]: RotatedAnimationPrototype;
     };
     'segment': {
         [key: string]: SegmentPrototype;

@@ -2,7 +2,7 @@
 // Factorio API reference https://lua-api.factorio.com/latest/index.html
 // Generated from JSON source https://lua-api.factorio.com/latest/prototype-api.json
 // Definition source https://github.com/sguest/factorio-types
-// Factorio version 2.1.25
+// Factorio version 2.1.26
 // API version 6
 
 declare namespace prototype {
@@ -1446,7 +1446,7 @@ interface CarPrototype extends VehiclePrototype {
      * Modifies the efficiency of energy transfer from burner output to wheels.
      */
     effectivity: double;
-    energy_source: BurnerEnergySource | VoidEnergySource;
+    energy_source: BurnerEnergySource | VoidEnergySource | ElectricEnergySource;
     /**
      * The names of the  {@link GunPrototype | prototype:GunPrototype}s this car prototype uses.
      */
@@ -2094,7 +2094,7 @@ interface CorpsePrototype extends EntityPrototype {
     /**
      * May not be an empty array. May not be used if there is no `animation` defined.
      *
-     * The inner arrays are called "groups" and must all have the same size.
+     * The inner arrays are called "groups" and must all have the same size - which must be between 1 and 255.
      *
      * The indices map to the directions of `animation` and they are 1-indexed. After the `shuffle_directions_at_frame` frame of the `animation`, these indices are used as the direction when choosing which frame to render. The chosen shuffled direction can be any direction in the same group as the non-shuffled direction. Which direction is chosen from the group depends on the shuffle variation which is `dying_graphics_variation % group_size`.
      */
@@ -5969,7 +5969,7 @@ interface LoaderPrototype extends TransportBeltConnectablePrototype {
  */
 interface LocomotivePrototype extends RollingStockPrototype {
     darkness_to_render_light_animation?: float;
-    energy_source: BurnerEnergySource | VoidEnergySource;
+    energy_source: BurnerEnergySource | VoidEnergySource | ElectricEnergySource;
     front_light?: LightDefinition;
     front_light_pictures?: RollingStockRotatedSlopedGraphics;
     max_power: Energy;
@@ -8728,6 +8728,280 @@ interface RollingStockPrototype extends VehiclePrototype {
     wheels?: RollingStockRotatedSlopedGraphics;
 }
 /**
+ * Specifies an animation with multiple directions that can be used with {@link LuaRendering::draw_animation | runtime:LuaRendering::draw_animation} at runtime. The direction that is drawn is picked from the orientation of the render object, so it can follow the orientation of a vehicle.
+ */
+interface RotatedAnimationPrototype {
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * If `true`, the sprite may be downsampled to half its size on load even when 'Sprite quality' graphics setting is set to 'High'. Whether downsampling happens depends on detected hardware and other graphics settings.
+     */
+    allow_forced_downscale?: boolean;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Modifier of the animation playing speed, the default of `1` means one animation frame per tick (60 fps). The speed of playing can often vary depending on the usage (output of steam engine for example). Has to be greater than `0`.
+     *
+     * If `layers` are used, the `animation_speed` only has to be defined in one layer. All layers will run at the same speed.
+     */
+    animation_speed?: float;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Used to fix the inconsistency of direction of the entity in 3d when rendered and direction on the screen (where the 45 degree angle for projection is used).
+     */
+    apply_projection?: boolean;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    apply_runtime_tint?: boolean;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    apply_special_effect?: boolean;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    blend_mode?: BlendMode;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    counterclockwise?: boolean;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    dice?: uint8;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    dice_x?: uint8;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    dice_y?: uint8;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Number of directions, starting at north and going clockwise. Each direction is an animation of `frame_count` frames.
+     */
+    direction_count?: uint32;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Only one of `draw_as_shadow`, `draw_as_glow` and `draw_as_light` can be true. This takes precedence over `draw_as_light`.
+     *
+     * Draws first as a normal sprite, then again as a light layer. See {@link https://forums.factorio.com/91682 | https://forums.factorio.com/91682}.
+     */
+    draw_as_glow?: boolean;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Only one of `draw_as_shadow`, `draw_as_glow` and `draw_as_light` can be true.
+     */
+    draw_as_light?: boolean;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Only one of `draw_as_shadow`, `draw_as_glow` and `draw_as_light` can be true. This takes precedence over `draw_as_glow` and `draw_as_light`.
+     */
+    draw_as_shadow?: boolean;
+    /**
+     * Only loaded if `layers` is not defined. Mandatory if neither `stripes` nor `filenames` are defined.
+     *
+     * The path to the sprite file to use.
+     */
+    filename?: FileName;
+    /**
+     * Only loaded if neither `layers` nor `stripes` are defined.
+     */
+    filenames?: FileName[];
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    flags?: SpriteFlags;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Can't be `0`.
+     */
+    frame_count?: uint32;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    frame_sequence?: AnimationFrameSequence;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Unused.
+     */
+    generate_sdf?: boolean;
+    /**
+     * Only loaded if `layers` is not defined. Mandatory if `size` is not defined.
+     *
+     * Height of one frame in pixels, from 0-4096.
+     */
+    height?: SpriteSizeType;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    invert_colors?: boolean;
+    /**
+     * If this property is present, all RotatedAnimation definitions have to be placed as entries in the array, and they will all be loaded from there. `layers` may not be an empty table. Each definition in the array may also have the `layers` property.
+     *
+     * `animation_speed` and `max_advance` of the first layer are used for all layers. All layers will run at the same speed.
+     *
+     * If this property is present, all other properties besides `name` and `type` are ignored.
+     */
+    layers?: RotatedAnimation[];
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Once the specified number of pictures is loaded, other pictures are loaded on other line. This is to allow having longer animations in matrix, to input files with too high width. The game engine limits the width of any input files to 8192px, so it is compatible with most graphics cards. `0` means that all the pictures are in one horizontal line.
+     */
+    line_length?: uint32;
+    /**
+     * Only loaded if `layers` is not defined. Mandatory if `filenames` is defined.
+     */
+    lines_per_file?: uint32;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Minimal mode is entered when mod loading fails. You are in it when you see the gray box after (part of) the loading screen that tells you a mod error. Modders can ignore this property.
+     */
+    load_in_minimal_mode?: boolean;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * If `layers` are used, `max_advance` of the first layer is used for all layers.
+     *
+     * Maximum amount of frames the animation can move forward in one update.
+     */
+    max_advance?: float;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    middle_orientation?: RealOrientation;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Only loaded if this is an icon, that is it has the flag `"group=icon"` or `"group=gui"`.
+     *
+     * Note that `mipmap_count` doesn't make sense in an animation, as it is not possible to layout mipmaps in a way that would load both the animation and the mipmaps correctly (besides animations with just one frame). See {@link here | https://forums.factorio.com/viewtopic.php?p=549058#p549058}.
+     */
+    mipmap_count?: uint8;
+    /**
+     * Name of the rotated animation. Shares the namespace with {@link AnimationPrototype | prototype:AnimationPrototype}. Can be used with {@link LuaRendering::draw_animation | runtime:LuaRendering::draw_animation} at runtime.
+     */
+    name: string;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Automatically clamped to be between `0` and `1`.
+     */
+    orientation_range?: float;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Loaded only when `x` and `y` are both `0`. The first member of the tuple is `x` and the second is `y`.
+     */
+    position?: [
+        SpriteSizeType,
+        SpriteSizeType
+    ];
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Whether alpha should be pre-multiplied.
+     */
+    premul_alpha?: boolean;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    priority?: SpritePriority;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * How many times to repeat the animation to complete an animation cycle. E.g. if one layer is 10 frames, a second layer of 1 frame would need `repeat_count = 10` to match the complete cycle.
+     */
+    repeat_count?: uint8;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    rotate_shift?: boolean;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    run_mode?: AnimationRunMode;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Values other than `1` specify the scale of the sprite on default zoom. A scale of `2` means that the picture will be two times bigger on screen (and thus more pixelated).
+     */
+    scale?: double;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * The shift in tiles. `util.by_pixel()` can be used to divide the shift by 32 which is the usual pixel height/width of 1 tile in normal resolution. Note that 32 pixel tile height/width is not enforced anywhere - any other tile height or width is also possible.
+     */
+    shift?: Vector;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * The width and height of one frame. If this is a tuple, the first member of the tuple is the width and the second is the height. Otherwise the size is both width and height. Width and height may only be in the range of 0-4096.
+     */
+    size?: SpriteSizeType | [
+        SpriteSizeType,
+        SpriteSizeType
+    ];
+    /**
+     * Only loaded if `layers` is not defined and if `filenames` is defined.
+     */
+    slice?: uint32;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    stripes?: Stripe[];
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Provides hint to sprite atlas system, so it can try to put sprites that are intended to be used at the same locations to the same sprite atlas.
+     */
+    surface?: SpriteUsageSurfaceHint;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    tint?: Color;
+    /**
+     * Only loaded if `layers` is not defined.
+     */
+    tint_as_overlay?: boolean;
+    type: 'rotated-animation';
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Provides hint to sprite atlas system, so it can pack sprites that are related to each other to the same sprite atlas.
+     */
+    usage?: SpriteUsageHint;
+    /**
+     * Only loaded if `layers` is not defined. Mandatory if `size` is not defined.
+     *
+     * Width of one frame in pixels, from 0-4096.
+     */
+    width?: SpriteSizeType;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Horizontal position of the animation in the source file in pixels.
+     */
+    x?: SpriteSizeType;
+    /**
+     * Only loaded if `layers` is not defined.
+     *
+     * Vertical position of the animation in the source file in pixels.
+     */
+    y?: SpriteSizeType;
+}
+/**
  * Entity representing an individual segment in a {@link SegmentedUnitPrototype | prototype:SegmentedUnitPrototype}
  */
 interface SegmentPrototype extends EntityWithOwnerPrototype {
@@ -9598,7 +9872,7 @@ interface SpiderVehiclePrototype extends VehiclePrototype {
      * chain_shooting_cooldown_modifier is intended to be in the range of 0 to 1. This means that setting chain_shooting_cooldown_modifier to 0 reduces the remaining shooting cooldown to 0 while a chain_shooting_cooldown_modifier of 1 does not affect the remaining shooting cooldown at all.
      */
     chain_shooting_cooldown_modifier: float;
-    energy_source: BurnerEnergySource | VoidEnergySource;
+    energy_source: BurnerEnergySource | VoidEnergySource | ElectricEnergySource;
     graphics_set?: SpiderVehicleGraphicsSet;
     /**
      * The guns this spider vehicle uses.
@@ -10410,7 +10684,9 @@ interface TilePrototype extends Prototype {
     minable?: MinableProperties;
     mined_sound?: Sound;
     /**
-     * Whether the tile needs tile correction logic applied when it's generated in the world, to prevent graphical artifacts. The tile correction logic disallows 1-wide stripes of the tile, see {@link Friday Facts #346 | https://factorio.com/blog/post/fff-346}.
+     * Whether the tile needs tile correction logic applied when the tile is placed or changed after map generation, to prevent graphical artifacts. The tile correction logic disallows 1-wide stripes of the tile, see {@link Friday Facts #346 | https://factorio.com/blog/post/fff-346}.
+     *
+     * The map generator always corrects generated tiles based on `layer` and `allowed_neighbors`, regardless of this property.
      */
     needs_correction?: boolean;
     next_direction?: TileID;
@@ -12944,6 +13220,8 @@ type dataExtendType = ({
 } & RocketSiloRocketPrototype) | ({
     type: 'rocket-silo-rocket-shadow';
 } & RocketSiloRocketShadowPrototype) | ({
+    type: 'rotated-animation';
+} & RotatedAnimationPrototype) | ({
     type: 'segment';
 } & SegmentPrototype) | ({
     type: 'segmented-unit';

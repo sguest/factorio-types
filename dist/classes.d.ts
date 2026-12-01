@@ -2,7 +2,7 @@
 // Factorio API reference https://lua-api.factorio.com/latest/index.html
 // Generated from JSON source https://lua-api.factorio.com/latest/runtime-api.json
 // Definition source https://github.com/sguest/factorio-types
-// Factorio version 2.1.25
+// Factorio version 2.1.26
 // API version 6
 
 declare namespace runtime {
@@ -4774,6 +4774,8 @@ interface LuaBootstrap {
     readonly active_mods: Record<string, string>;
     /**
      * A dictionary of feature flags mapping to whether they are enabled.
+     *
+     * See the {@link mod structure | auxiliary:mod-structure} documentation for more information on what each feature flag affects.
      */
     readonly feature_flags: {
         expansion: boolean;
@@ -5454,6 +5456,10 @@ interface LuaControl {
      * Open the Factoriopedia GUI and select a given entry, if any valid ID is given.
      */
     open_factoriopedia_gui(this: void, prototype?: FactoriopediaID): void;
+    /**
+     * Open the prototype explorer GUI to the given prototype, if it exists.
+     */
+    open_prototype_explorer_gui(this: void, prototype: LuaPrototypeBase): void;
     /**
      * Open the technology GUI and select a given technology.
      * @param technology The technology to select after opening the GUI.
@@ -12406,6 +12412,14 @@ interface LuaGuiElement {
      */
     get_slider_value_step(this: void): double;
     /**
+     * Returns the tag with the given name or `nil` if it doesn't exist.
+     */
+    get_tag(this: void, tag_name: string): AnyBasic | null;
+    /**
+     * Gets the names of all tags on this LuaGuiElement.
+     */
+    get_tag_names(this: void): string[];
+    /**
      * Removes the item at the given index from this dropdown or listbox.
      * @param index The index
      */
@@ -12417,6 +12431,11 @@ interface LuaGuiElement {
      * @param tab The tab to remove or `nil` to remove all tabs.
      */
     remove_tab(this: void, tab?: LuaGuiElement): void;
+    /**
+     * Removes the tag with the given name.
+     * @returns If the tag existed and was removed.
+     */
+    remove_tag(this: void, tag_name: string): boolean;
     /**
      * Scrolls this scroll bar to the bottom.
      */
@@ -12481,6 +12500,10 @@ interface LuaGuiElement {
      * Sets the minimum distance this slider can move. The minimum distance can't be > (max - min).
      */
     set_slider_value_step(this: void, value: double): void;
+    /**
+     * Sets the tag with the given name and value, or removes the tag if `nil` is passed.
+     */
+    set_tag(this: void, tag_name: string, tag: AnyBasic | nil): void;
     /**
      * Swaps the children at the given indices in this element.
      * @param index_1 The index of the first child.
@@ -13625,7 +13648,7 @@ interface LuaHelpers {
      * Checks if the given animation name is valid and contains a loaded animation.
      *
      * Not available in settings and prototype stages.
-     * @param name Name of an {@link AnimationPrototype | prototype:AnimationPrototype}.
+     * @param name Name of an {@link AnimationPrototype | prototype:AnimationPrototype} or {@link RotatedAnimationPrototype | prototype:RotatedAnimationPrototype}.
      */
     is_valid_animation_path(this: void, name: string): boolean;
     /**
@@ -16418,6 +16441,11 @@ interface LuaPlayer extends LuaControl {
      */
     toggle_map_editor(this: void): void;
     /**
+     * Ejects this player from the current space platform and sends them to the target platform.
+     * @returns If the player was successfully launched towards the given platform.
+     */
+    travel_to_space_platform(this: void, space_platform: LuaSpacePlatform): boolean;
+    /**
      * Unlock the achievements of the given player. This has any effect only when this is the local player, the achievement isn't unlocked so far and the achievement is of the type "achievement".
      * @param name name of the achievement to unlock
      */
@@ -18139,6 +18167,19 @@ interface LuaRenderObject {
      */
     move_to_back(this: void): void;
     /**
+     * Replace the pixels and resize this bitmap. The bitmap stays centered on its target.
+     * @param table.bitmap_width Width of the bitmap in pixels. At most 2048.
+     * @param table.bitmap_height Height of the bitmap in pixels. At most 2048.
+     * @param table.bitmap_format Format of `pixels` data.
+     * @param table.pixels Pixels in rows from top to bottom, each row from left to right.
+     */
+    set_bitmap_data(this: void, table: {
+        bitmap_width: uint16;
+        bitmap_height: uint16;
+        bitmap_format: ScriptBitmapFormat;
+        pixels: string;
+    }): void;
+    /**
      * Set the corners of the rectangle with this id.
      */
     set_corners(this: void, left_top: ScriptRenderTarget, right_bottom: ScriptRenderTarget): void;
@@ -18155,7 +18196,7 @@ interface LuaRenderObject {
      */
     angle: float;
     /**
-     * Animation prototype name of this animation.
+     * Name of the {@link AnimationPrototype | prototype:AnimationPrototype} or {@link RotatedAnimationPrototype | prototype:RotatedAnimationPrototype} of this animation.
      */
     animation: string;
     /**
@@ -18170,6 +18211,18 @@ interface LuaRenderObject {
      * Animation speed of this animation, in frames per tick. It is multiplied by {@link animation speed | prototype:AnimationPrototype::animation_speed} of the selected animation prototype. Changing speed will update `animation_offset`, so that the current `animation_frame` stays the same. Set it to 0 if you want to pause the animation.
      */
     animation_speed: double;
+    /**
+     * Pixel format of this bitmap.
+     */
+    readonly bitmap_format: ScriptBitmapFormat;
+    /**
+     * Physical height of this bitmap in pixels. It may be drawn stretched/scaled using `sprite_height`/`y_scale`.
+     */
+    readonly bitmap_height: uint16;
+    /**
+     * Physical width of this bitmap in pixels. It may be drawn stretched/scaled using `sprite_width`/`x_scale`.
+     */
+    readonly bitmap_width: uint16;
     /**
      * Blink interval of this object based on the internal "update tick". When zero, blinking is disabled. For other values, the object will be visible the given number of ticks and then invisible for the same duration. Objects with the same blink interval will blink synchronously. Blink interval of game alerts is 30.
      *
@@ -18232,7 +18285,7 @@ interface LuaRenderObject {
      */
     left_top: ScriptRenderTarget;
     /**
-     * Whether this sprite or animation should be rendered as a sprite, light or both at once.
+     * Whether this object should be rendered as a sprite, light or both at once.
      */
     light_mode: ScriptSpriteLightMode;
     /**
@@ -18272,9 +18325,13 @@ interface LuaRenderObject {
      */
     oriented: boolean;
     /**
-     * Offsets the center of the sprite or animation if `orientation_target` is given. This offset will rotate together with the sprite or animation.
+     * Offsets the center of this object if `orientation_target` is given. This offset will rotate together with the object.
      */
     oriented_offset: Vector;
+    /**
+     * Raw pixels of this bitmap in `bitmap_format` format, in rows from top to bottom, each row from left to right.
+     */
+    readonly pixels: string;
     /**
      * Players for which this object is visible or `nil` if visible to all players. Writing `nil` or empty array will make this object visible to all players.
      */
@@ -18284,7 +18341,7 @@ interface LuaRenderObject {
      */
     radius: double;
     /**
-     * Render layer of this sprite or animation.
+     * Render layer of this object.
      */
     render_layer: RenderLayer;
     /**
@@ -18310,11 +18367,11 @@ interface LuaRenderObject {
      */
     sprite: SpritePath;
     /**
-     * Height of this sprite or animation in tiles. If set, the sprite or animation is stretched to this height regardless of its original size. `nil` if `y_scale` is set. Writing requires a number greater than 0 and clears `y_scale`.
+     * Height of this object in tiles. If set, the picture is stretched to this height regardless of its original size. `nil` if `y_scale` is set. Writing requires a number greater than 0 and clears `y_scale`.
      */
     sprite_height?: double;
     /**
-     * Width of this sprite or animation in tiles. If set, the sprite or animation is stretched to this width regardless of its original size. `nil` if `x_scale` is set. Writing requires a number greater than 0 and clears `x_scale`.
+     * Width of this object in tiles. If set, the picture is stretched to this width regardless of its original size. `nil` if `x_scale` is set. Writing requires a number greater than 0 and clears `x_scale`.
      */
     sprite_width?: double;
     /**
@@ -18350,7 +18407,7 @@ interface LuaRenderObject {
     /**
      * Type of this object.
      */
-    readonly type: 'text' | 'line' | 'circle' | 'rectangle' | 'arc' | 'polygon' | 'sprite' | 'light' | 'animation';
+    readonly type: 'text' | 'line' | 'circle' | 'rectangle' | 'arc' | 'polygon' | 'sprite' | 'light' | 'animation' | 'bitmap';
     /**
      * If this text parses rich text tags.
      */
@@ -18380,11 +18437,11 @@ interface LuaRenderObject {
      */
     width: float;
     /**
-     * Horizontal scale of this sprite or animation. Write operation requires a valid number and clears `sprite_width`.
+     * Horizontal scale of this object. Write operation requires a valid number and clears `sprite_width`.
      */
     x_scale?: double;
     /**
-     * Vertical scale of this sprite or animation. Write operation requires a valid number and clears `sprite_height`.
+     * Vertical scale of this object. Write operation requires a valid number and clears `sprite_height`.
      */
     y_scale?: double;
 }
@@ -18401,7 +18458,9 @@ interface LuaRendering {
     clear(this: void, mod_name?: string): void;
     /**
      * Create an animation.
-     * @param table.animation Name of an {@link AnimationPrototype | prototype:AnimationPrototype}.
+     *
+     * If `animation` is a {@link RotatedAnimationPrototype | prototype:RotatedAnimationPrototype}, the orientation picks which direction of it is drawn instead of rotating the sprite. Combine with `orientation_target` and `use_target_orientation` to make it follow the orientation of an entity, such as a car.
+     * @param table.animation Name of an {@link AnimationPrototype | prototype:AnimationPrototype} or {@link RotatedAnimationPrototype | prototype:RotatedAnimationPrototype}.
      * @param table.orientation The orientation of the animation. Default is 0.
      * @param table.x_scale Horizontal scale of the sprite. Default is 1. Mutually exclusive with `sprite_width`.
      * @param table.y_scale Vertical scale of the sprite. Default is 1. Mutually exclusive with `sprite_height`.
@@ -18485,6 +18544,71 @@ interface LuaRendering {
         only_in_alt_mode?: boolean;
         tall?: boolean;
         render_mode?: ScriptRenderMode;
+    }): LuaRenderObject;
+    /**
+     * Create an image from raw pixel data. It behaves like a sprite.
+     * @param table.bitmap_width Physical width of the bitmap in pixels. At most 2048.
+     * @param table.bitmap_height Physical height of the bitmap in pixels. At most 2048.
+     * @param table.bitmap_format Format of `pixels` data.
+     * @param table.pixels Pixels in rows from top to bottom, each row from left to right.
+     * @param table.orientation The orientation of the image. Default is 0.
+     * @param table.x_scale Horizontal scale of the sprite. Default is 1. Mutually exclusive with `sprite_width`.
+     * @param table.y_scale Vertical scale of the sprite. Default is 1. Mutually exclusive with `sprite_height`.
+     * @param table.sprite_width Width of the sprite in tiles. If given, the sprite is stretched to this width regardless of its original size. Mutually exclusive with `x_scale`.
+     * @param table.sprite_height Height of the sprite in tiles. If given, the sprite is stretched to this height regardless of its original size. Mutually exclusive with `y_scale`.
+     * @param table.render_layer Render layer of the image. Defaults to `"arrow"`.
+     * @param table.orientation_target If given, the image rotates so that it faces this target. Note that `orientation` is still applied to the image.
+     * @param table.use_target_orientation Only used if `orientation_target` is a LuaEntity.
+     * @param table.oriented_offset Offsets the center of the image if `orientation_target` is given. This offset will rotate together with the image.
+     * @param table.target Center of the image.
+     * @param table.time_to_live In ticks. Defaults to living forever.
+     * @param table.blink_interval In ticks. Defaults to 0 (no blinking). Game alerts use 30.
+     * @param table.forces The forces that this object is rendered to. Passing `nil` or an empty table will render it to all forces.
+     * @param table.players The players that this object is rendered to. Passing `nil` or an empty table will render it to all players.
+     * @param table.visible If this is rendered to anyone at all. Defaults to true.
+     * @param table.only_in_alt_mode If this should only be rendered in alt mode. Defaults to false.
+     * @param table.tall If this will be translucent when "Hide tall entities" mode is active. Defaults to false.
+     * @param table.render_mode Mode which this object should render in. Defaults to "game".
+     * @param table.light_mode Whether this object should be rendered as a sprite, light or both at once. Defaults to "occluder".
+     * @example ```
+    -- Copy the chart of chunk {0, 0} and render it in game view.
+    local chart = game.player.force.get_chunk_chart(game.player.surface, {0, 0})
+    if chart then
+      rendering.draw_bitmap{bitmap_width = 32, bitmap_height = 32, bitmap_format = "bgr565", pixels = chart, target = {16, 16}, x_scale = 32, y_scale = 32, surface = game.player.surface, render_mode = "game", render_layer = "arrow"}
+    end
+    ```
+     * @example ```
+    -- Draw a 2x2 tiles large red and blue checkerboard at the player's position.
+    local red, blue = string.char(255, 0, 0, 255), string.char(0, 0, 255, 255)
+    rendering.draw_bitmap{bitmap_width = 2, bitmap_height = 2, bitmap_format = "rgba8888", pixels = red .. blue .. blue .. red, x_scale = 32, y_scale = 32, target = game.player.position, surface = game.player.surface}
+    ```
+     */
+    draw_bitmap(this: void, table: {
+        bitmap_width: uint16;
+        bitmap_height: uint16;
+        bitmap_format: ScriptBitmapFormat;
+        pixels: string;
+        orientation?: RealOrientation;
+        x_scale?: double;
+        y_scale?: double;
+        sprite_width?: double;
+        sprite_height?: double;
+        tint?: Color;
+        render_layer?: RenderLayer;
+        orientation_target?: ScriptRenderTarget;
+        use_target_orientation?: boolean;
+        oriented_offset?: Vector;
+        target: ScriptRenderTarget;
+        surface: SurfaceIdentification;
+        time_to_live?: uint32;
+        blink_interval?: uint16;
+        forces?: ForceSet;
+        players?: PlayerIdentification[];
+        visible?: boolean;
+        only_in_alt_mode?: boolean;
+        tall?: boolean;
+        render_mode?: ScriptRenderMode;
+        light_mode?: ScriptSpriteLightMode;
     }): LuaRenderObject;
     /**
      * Create a circle.
@@ -19864,6 +19988,10 @@ interface LuaSpacePlatformHubControlBehavior extends LuaControlBehavior {
      */
     read_speed: boolean;
     /**
+     * From which sources the requests set by the circuit network are requested.
+     */
+    request_from: RequestFromLocation;
+    /**
      * Whether the signals are used for circuit conditions in the platform's schedule
      */
     send_to_platform: boolean;
@@ -20396,6 +20524,8 @@ interface LuaSurface {
     create_segmented_unit(this: void, table: LuaSurfaceCreateSegmentedUnitParams): LuaSegmentedUnit | null;
     /**
      * Create a territory on the surface.
+     *
+     * Requires the `segmented_units` {@link feature flag | runtime:LuaBootstrap::feature_flags} to be enabled.
      * @param table.chunks The chunks to assign to the new territory. Must contain at least one generated chunk. Any chunks already assigned to existing territories will be removed from those territories. Any territories left with no generated chunks will be deleted from the surface as a result.
      * @param table.patrol_path The path that patrolling units will follow. If `nil` or empty, one will be generated for the new territory based on `chunks`.
      * @returns The created territory or `nil` if the creation failed or the territory was destroyed during creation.
