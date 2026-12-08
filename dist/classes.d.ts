@@ -2,7 +2,7 @@
 // Factorio API reference https://lua-api.factorio.com/latest/index.html
 // Generated from JSON source https://lua-api.factorio.com/latest/runtime-api.json
 // Definition source https://github.com/sguest/factorio-types
-// Factorio version 2.1.26
+// Factorio version 2.1.27
 // API version 6
 
 declare namespace runtime {
@@ -7064,7 +7064,7 @@ interface LuaEntity extends LuaControl {
      */
     get_radius(this: void): double;
     /**
-     * Gets a LuaRailEnd object for specified end of this rail
+     * Gets a LuaRailEnd object for the specified end of this rail.
      */
     get_rail_end(this: void, direction: defines.rail_direction): LuaRailEnd;
     /**
@@ -7190,14 +7190,14 @@ interface LuaEntity extends LuaControl {
     /**
      * Gets a single wire connector of this entity, if any.
      * @param wire_connector_id Identifier of a specific connector to get
-     * @param or_create If true and connector does not exist, it will be allocated if possible
+     * @param or_create If `true` and connector does not exist, it will be allocated if possible. Defaults to `false`.
      */
-    get_wire_connector(this: void, wire_connector_id: defines.wire_connector_id, or_create: boolean): LuaWireConnector | null;
+    get_wire_connector(this: void, wire_connector_id: defines.wire_connector_id, or_create?: boolean): LuaWireConnector | null;
     /**
-     * Gets all wire connectors of this entity
-     * @param or_create If true, it will try to create all connectors possible
+     * Gets all wire connectors of this entity.
+     * @param or_create If `true`, it will try to create all connectors possible. Defaults to `false`.
      */
-    get_wire_connectors(this: void, or_create: boolean): Record<defines.wire_connector_id, LuaWireConnector>;
+    get_wire_connectors(this: void, or_create?: boolean): Record<defines.wire_connector_id, LuaWireConnector>;
     /**
      * Same as {@link LuaEntity::has_flag | runtime:LuaEntity::has_flag}, but targets the inner entity on a entity ghost.
      * @param flag The flag to test.
@@ -8380,7 +8380,7 @@ interface LuaEntity extends LuaControl {
      */
     readonly radar_scan_progress: float;
     /**
-     * Gets rail layer of a given signal
+     * Gets rail layer of a given signal.
      */
     readonly rail_layer: defines.rail_layer;
     /**
@@ -10157,7 +10157,7 @@ interface LuaEntityPrototype extends LuaPrototypeBase {
     readonly ticks_to_keep_gun?: uint32;
     readonly ticks_to_stay_in_combat?: uint32;
     readonly tie_distance?: double;
-    readonly tile_buildability_rules?: TileBuildabilityRule[];
+    readonly tile_buildability_rules: TileBuildabilityRule[];
     /**
      * Specifies the tiling size of the entity, is used to decide, if the center should be in the center of the tile (odd tile size dimension) or on the tile border (even tile size dimension)
      */
