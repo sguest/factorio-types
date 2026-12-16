@@ -2,7 +2,7 @@
 // Factorio API reference https://lua-api.factorio.com/latest/index.html
 // Generated from JSON source https://lua-api.factorio.com/latest/runtime-api.json
 // Definition source https://github.com/sguest/factorio-types
-// Factorio version 2.1.27
+// Factorio version 2.1.28
 // API version 6
 
 declare namespace runtime {
@@ -7060,6 +7060,10 @@ interface MapGenSettings {
      * Overrides for tile property value generators.
      */
     property_expression_names?: PropertyExpressionNames;
+    /**
+     * Inline noise expression overrides for tile property value generators. Unlike `property_expression_names`, values are parsed as full noise expressions. Takes precedence over `property_expression_names`.
+     */
+    property_expressions?: Record<string, string>;
     /**
      * Map generation settings for entities of the type "cliff".
      */
