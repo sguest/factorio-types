@@ -2,7 +2,7 @@
 // Factorio API reference https://lua-api.factorio.com/latest/index.html
 // Generated from JSON source https://lua-api.factorio.com/latest/prototype-api.json
 // Definition source https://github.com/sguest/factorio-types
-// Factorio version 2.1.27
+// Factorio version 2.1.28
 // API version 6
 
 declare namespace prototype {
@@ -6798,6 +6798,10 @@ interface MapGenSettings {
      */
     property_expression_names?: Record<string, string | boolean | double>;
     /**
+     * Map of property name (`"elevation"`, etc) to a runtime-parsed noise expression, e.g. `"elevation_lakes - 10"`. Entries may be omitted. A property present in `property_expressions` takes precedence over `property_expression_names`.
+     */
+    property_expressions?: Record<string, NoiseExpression>;
+    /**
      * Read by the game, but not used or set in the GUI.
      */
     seed?: uint32;
@@ -7967,6 +7971,10 @@ interface PlanetPrototypeMapGenSettings {
      * Map of property name (e.g. "elevation") to name of noise expression that will provide it. Entries may be omitted. A notable usage is changing autoplace behavior of an entity based on the preset, which cannot be read from a noise expression.
      */
     property_expression_names?: Record<string, string | boolean | double>;
+    /**
+     * Map of property name (`"elevation"`, etc) to a runtime-parsed noise expression, e.g. `"elevation_lakes - 10"`. Entries may be omitted. A property present in `property_expressions` takes precedence over `property_expression_names`.
+     */
+    property_expressions?: Record<string, NoiseExpression>;
     territory_settings?: TerritorySettings;
 }
 interface PlatformBackdrop {

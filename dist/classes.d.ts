@@ -2,7 +2,7 @@
 // Factorio API reference https://lua-api.factorio.com/latest/index.html
 // Generated from JSON source https://lua-api.factorio.com/latest/runtime-api.json
 // Definition source https://github.com/sguest/factorio-types
-// Factorio version 2.1.27
+// Factorio version 2.1.28
 // API version 6
 
 declare namespace runtime {
@@ -5361,6 +5361,10 @@ interface LuaControl {
      * Closes the Factoriopedia GUI if it's open.
      */
     close_factoriopedia_gui(this: void): void;
+    /**
+     * Closes the technology GUI if it's open.
+     */
+    close_technology_gui(this: void): void;
     /**
      * Disable the flashlight.
      *
@@ -11268,12 +11272,12 @@ interface LuaForce {
      * Is the specified quality unlocked for this force?
      * @param quality Name of the quality.
      */
-    is_quality_unlocked(this: void, quality: QualityID): void;
+    is_quality_unlocked(this: void, quality: QualityID): boolean;
     /**
      * Is the specified planet unlocked for this force?
      * @param name Name of the planet.
      */
-    is_space_location_unlocked(this: void, name: SpaceLocationID): void;
+    is_space_location_unlocked(this: void, name: SpaceLocationID): boolean;
     /**
      * Are the space platforms unlocked? This basically just controls the availability of the space platforms button.
      */
@@ -17750,7 +17754,7 @@ interface LuaRecipePrototype extends LuaPrototypeBase {
     /**
      * The maximal productivity bonus that can be achieved with this recipe.
      */
-    readonly maximum_productivity: double;
+    readonly maximum_productivity: EffectValue;
     /**
      * The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
      */
@@ -22484,7 +22488,7 @@ interface LuaTechnology {
      *
      * This is multiplied by the current research cost multiplier, unless {@link LuaTechnologyPrototype::ignore_tech_cost_multiplier | runtime:LuaTechnologyPrototype::ignore_tech_cost_multiplier} is `true`.
      */
-    readonly research_unit_count: uint32;
+    readonly research_unit_count: uint64;
     /**
      * The count formula, if this research has any. See {@link TechnologyUnit::count_formula | prototype:TechnologyUnit::count_formula} for details.
      */
@@ -22574,7 +22578,7 @@ interface LuaTechnologyPrototype extends LuaPrototypeBase {
      *
      * This is multiplied by the current research cost multiplier, unless {@link LuaTechnologyPrototype::ignore_tech_cost_multiplier | runtime:LuaTechnologyPrototype::ignore_tech_cost_multiplier} is `true`.
      */
-    readonly research_unit_count: uint32;
+    readonly research_unit_count: uint64;
     /**
      * The count formula, if this research has any. See {@link TechnologyUnit::count_formula | prototype:TechnologyUnit::count_formula} for details.
      */
@@ -23424,6 +23428,13 @@ interface LuaUndoRedoStack {
      */
     get_undo_tags(this: void, item_index: uint32, action_index: uint32): Tags;
     /**
+     * Applies the next redo item, as if the player used redo.
+     *
+     * Unlike the player action, this does not play a sound.
+     * @returns Whether a redo item was applied.
+     */
+    redo(this: void): boolean;
+    /**
      * Removes an undo action from the specified undo item on the redo stack.
      * @param item_index The index of the undo item to change, ordered from most recent to oldest.
      * @param action_index The index of the undo action to remove.
@@ -23477,6 +23488,13 @@ interface LuaUndoRedoStack {
      * @param tag The contents of the new tag.
      */
     set_undo_tag(this: void, item_index: uint32, action_index: uint32, tag_name: string, tag: AnyBasic): void;
+    /**
+     * Applies the next undo item, as if the player used undo.
+     *
+     * Unlike the player action, this does not play a sound or ask for confirmation for old undo items.
+     * @returns Whether an undo item was applied.
+     */
+    undo(this: void): boolean;
     /**
      * The class name of this object. Available even when `valid` is false. For LuaStruct objects it may also be suffixed with a dotted path to a member of the struct.
      */

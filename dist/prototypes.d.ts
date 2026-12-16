@@ -2,7 +2,7 @@
 // Factorio API reference https://lua-api.factorio.com/latest/index.html
 // Generated from JSON source https://lua-api.factorio.com/latest/prototype-api.json
 // Definition source https://github.com/sguest/factorio-types
-// Factorio version 2.1.27
+// Factorio version 2.1.28
 // API version 6
 
 declare namespace prototype {
@@ -7856,7 +7856,7 @@ interface RecipePrototype extends Prototype {
     /**
      * Must be >= 0.
      */
-    maximum_productivity?: double;
+    maximum_productivity?: EffectValue;
     /**
      * Used to determine how many extra items are put into an assembling machine before it's considered "full enough". See {@link insertion limits | https://wiki.factorio.com/Inserters#Insertion_limits}.
      *
@@ -8666,6 +8666,9 @@ interface RocketSiloRocketShadowPrototype extends EntityPrototype {
  */
 interface RollingStockPrototype extends VehiclePrototype {
     air_resistance: double;
+    /**
+     * If this is `false`, then the rolling stock can't have its color changed by any means, whether by the player, automatically by the game, or by script. Instead it will always have the default color.
+     */
     allow_manual_color?: boolean;
     allow_robot_dispatch_in_automatic_mode?: boolean;
     back_light?: LightDefinition;
